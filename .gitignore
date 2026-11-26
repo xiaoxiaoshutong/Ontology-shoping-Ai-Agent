@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+dist-build/
+
+# Environment / secrets
+.env
+.env.local
+*.key
+*.pem
+
+# Node
+node_modules/
+dist/
+.vite/
+*.local
+
+# Database
+*.db
+*.sqlite3
+pgdata/
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Logs
+*.log
+logs/
+
+# 沙箱/工具运行残留（非项目文件）
+vite.config.ts.timestamp-*.mjs
+backend/2jr26d4b
+backend/4zjnbeth
+backend/6wge0jba
+backend/a768r4cv
+backend/rjaeqgyq
+backend/xhgjh4q9
+backend/z5bv6nnm

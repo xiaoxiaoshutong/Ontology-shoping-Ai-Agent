@@ -1,0 +1,83 @@
+任务ID,任务类型,标题,描述,优先级,负责人角色,所属阶段,关联规格卡,关联测试用例,关联规则,前置依赖,验收标准,标签,预估点数,状态
+E-01,Epic,阶段0 决策与业务调研,推动5项待确认决策拍板；业务调研；明确AI权限边界与系统开放范围,P0,PM,阶段0,—,—,—,无,5项决策有明确结论并记录；业务方签字确认范围,"SDD,TDD,阶段0",0,待办
+T-001,Story,订单查询工具 query_order,实现按order_id查询订单状态、金额、明细；身份绑定与数据隔离；支持拆单,P0,后端开发,阶段2,SDD-FR-10,"TC-NORM-04,TC-DATA-02,TC-AUTH-01",R-AUTH-01,T-010,返回真实数据；越权返回E-AUTH-403；拆单不遗漏,"工具层,P0",3,待办
+T-002,Story,物流查询工具 query_logistics,查询运单号、物流状态、签收时间；支持多包裹,P0,后端开发,阶段2,SDD-FR-11,"TC-NORM-04,TC-DATA-04",—,T-001,返回所有运单；签收时间来自真实系统,"工具层,P0",2,待办
+T-003,Story,退款进度查询工具 query_refund,查询退款金额、状态、时间；支持部分退款与多笔退款,P0,后端开发,阶段2,SDD-FR-13,"TC-NORM-04,TC-DATA-06",—,T-001,多笔退款逐笔返回；无记录返回提示不报错,"工具层,P0",2,待办
+T-004,Story,统一订单上下文查询 get_order_context,一次聚合订单/明细/支付/物流/售后；部分失败返回partial标记,P0,后端开发,阶段2,SDD-FR-14,"TC-NORM-05,TC-SYS-05",—,"T-001,T-002,T-003",5类数据完整；子服务失败标明来源,"Ontology,P0",5,待办
+T-005,Story,退货资格判定规则引擎,实现R-RET-01~10；规则外置到政策服务；短路返回失败规则；支持拆单粒度,P0,后端开发,阶段2,SDD-FR-20,"TC-NORM-01,TC-STAT-01,TC-STAT-02,TC-RULE-01,TC-RULE-02,TC-RULE-05",R-RET-01~10,"T-004,T-013",eligible与failed_rule_id正确；政策服务不可用时转人工不臆测,"规则引擎,P0",8,待办
+T-006,Story,创建退货申请 create_return,规则通过后创建申请；幂等键；重复申请返回原单；特殊商品转审批；全量审计,P0,后端开发,阶段2,SDD-FR-21,"TC-NORM-02,TC-IDEM-01,TC-IDEM-04,TC-HUMAN-03","R-RET-06,R-RET-08,R-ESC-03","T-005,T-017,T-018",return_id生成；同幂等键仅一条记录；特殊商品PENDING_APPROVAL,"写操作,P0",5,待办
+T-007,Story,人工转接与工单创建,携带会话摘要、订单/支付/物流/售后上下文、工具调用记录、失败原因创建工单,P0,后端开发,阶段2,SDD-FR-24,"TC-HUMAN-01,TC-HUMAN-02,TC-HUMAN-04",R-ESC-01~05,T-004,工单包含完整上下文；客服无需重复询问,"人工接管,P0",3,待办
+T-008,Story,退款执行与复查,审批后调用退款接口；幂等；超时先查原状态；执行后Verification复查；审计,P1,后端开发,阶段2,SDD-FR-25,"TC-NORM-03,TC-IDEM-02,TC-IDEM-03,TC-IDEM-05,TC-SYS-03,TC-HUMAN-02",R-REF-01~07,"T-006,T-017,T-018",退款成功并复查；超时不重复提交；越权拒绝,"资金操作,P1",8,待办
+T-009,Story,对话入口与意图识别,自然语言对话入口；意图识别（查询/执行/转人工）；槽位提取；缺槽位追问,P0,算法/后端,阶段2,"SDD-FR-01,SDD-FR-02","TC-DIALOG-01,TC-DIALOG-02,TC-DIALOG-03,TC-DIALOG-04",—,无,意图分类正确；缺订单号追问不猜测,"Agent,P0",8,待办
+T-010,Story,身份绑定与数据隔离,用户身份绑定会话；严格限定当前用户数据范围,P0,后端开发,阶段2,SDD-FR-03,"TC-AUTH-01,TC-AUTH-02",R-AUTH-01,无,无法访问他人订单；未登录引导登录,"安全,P0",3,待办
+T-011,Story,会话管理,多轮对话上下文保持；会话持久化,P0,后端开发,阶段2,SDD-FR-04,TC-DIALOG-02,—,T-009,多轮对话不丢失已确认信息,"Agent,P0",3,待办
+T-012,Story,WebSocket状态推送,对话与长任务状态实时更新,P1,全栈,阶段2,SDD-FR-05,—,—,T-011,状态变更实时可见,"实时通信,P1",3,待办
+T-013,Story,政策/规则服务接口,提供is_returnable、is_expired等规则查询；版本化；可用性保障,P0,后端开发,阶段2,SDD-FR-20,TC-RULE-05,"R-RET-04,R-RET-05",E-01,规则版本可追溯；不可用返回E-POL-503,"规则引擎,P0",8,待办
+T-014,Story,Ontology数据字典与跨系统映射,10类对象字段定义；sku_id↔sku_code映射表；业务口径对照；版本管理,P0,数据/架构,阶段2,"SDD-FR-30,SDD-FR-31","TC-DATA-07,TC-DATA-08",—,E-01,映射规则确认；同名字段不误判,"Ontology,P0",8,待办
+T-015,Story,Ontology查询层,封装对象访问与关系遍历；对上提供统一查询接口,P1,架构/后端,阶段2,"SDD-FR-32,SDD-FR-33,SDD-FR-34",—,—,"T-004,T-014",RDF/OWL/SPARQL能力可调用,"Ontology,P1",8,待办
+T-016,Story,权限矩阵与Safety模块,角色×操作×数据范围校验；写操作前置权限检查；越权拦截,P0,后端开发,阶段2,SDD-FR-22,"TC-AUTH-03,TC-AUTH-04,TC-AUTH-05",R-AUTH-02~04,T-010,越权全部拦截并记审计,"安全,P0",5,待办
+T-017,Story,幂等与错误处理组件,幂等键生成与唯一约束；16个错误码统一处理；超时查原状态逻辑,P0,后端开发,阶段2,—,"TC-IDEM-01,TC-IDEM-02,TC-IDEM-03,TC-SYS-01","R-REF-03,R-REF-04",无,同键不重复执行；错误码与文案一致,"可靠性,P0",5,待办
+T-018,Story,审计日志,trace_id、actor、action、target、tool、结果、错误码、规则版本全量记录；只追加,P0,后端开发,阶段2,"SDD-FR-40,SDD-FR-41","TC-AUTH-01,TC-AUTH-03",R-AUTH-04,无,全链路可追溯；记录不可篡改,"合规,P0",5,待办
+T-019,Story,前端聊天界面,React+Vite+Tailwind聊天界面；会话展示；任务状态呈现,P0,前端开发,阶段2,SDD-FR-01,—,—,T-009,界面可用；状态展示正确,"前端,P0",5,待办
+T-020,Story,运营后台,规则配置台、人工接管台、评估看板,P1,前端开发,阶段2,"SDD-FR-42,SDD-FR-43,SDD-FR-44",TC-HUMAN-04,—,T-016,业务人员可配置规则；客服可接管,"后台,P1",8,待办
+T-021,Task,CI流水线与质量门禁,L1单测→L2契约→L3集成→阻断合并；每日E2E；覆盖率门禁,P1,测试/DevOps,阶段2,—,—,—,T-022,覆盖率下降阻断合并,"工程化,P1",5,待办
+T-022,Task,测试框架搭建,pytest/契约测试/集成测试/E2E框架；测试报告模板,P0,测试开发,阶段2,—,—,—,无,框架可运行；报告可生成,"TDD,P0",5,待办
+T-023,Task,Mock服务与开关,订单/商品/物流/支付/售后/政策Mock；正常/空/超时/错误四类响应；一键切真实,P0,测试开发,阶段2,—,—,—,T-014,Mock契约与真实字段一致,"TDD,P0",5,待办
+T-024,Task,真实业务系统复验,上线前用真实系统复验P0场景与全部资金操作场景；差异分析,P0,测试+业务方,阶段3,—,全部P0用例,—,T-023,复验结果与Mock一致；报告归档,"验收,P0",5,待办
+E-02,Epic,阶段1 需求分析与快速原型,需求拆解、架构设计、AI Coding快速原型、业务体验反馈,P0,PM,阶段1,—,—,—,E-01,原型跑通S1-S6；业务反馈进入Backlog,"原型,P0",0,待办
+E-03,Epic,阶段2 SDD+TDD规范开发,按规格卡开发与测试；落实前后端分离、工具封装、查询与资金分离,P0,研发负责人,阶段2,—,—,—,E-02,核心流程测试通过；真实系统复验,"开发,P0",0,待办
+E-04,Epic,阶段3 双重评估,业务指标+系统指标评估；安全合规检查,P0,PM/测试,阶段3,—,—,—,E-03,指标达标；端到端成功率达标；合规通过,"评估,P0",0,待办
+E-05,Epic,阶段4 灰度上线与运营,Canary 5%起步；监控；扩量/回滚；人工接管与审计,P0,PM/运维,阶段4,—,—,—,E-04,灰度指标稳定；回滚预案可用,"上线,P0",0,待办
+T-025,Story,Supervisor Agent,意图识别与业务域判断；跨领域任务拆解；分派商品/订单/售后Agent；结果汇总；冲突仲裁或转人工,P0,Agent开发,阶段2,—,"TC-CROSS-01,TC-CROSS-02",—,"T-009,T-026,T-027,T-006",至少1个跨Agent任务跑通；分派准确；无越权,"Multi-Agent,P0",8,待办
+T-026,Story,商品 Agent,商品信息/SKU属性/类目查询与质量检查；只读商品中心；无退款与支付权限,P0,Agent开发,阶段2,SDD-FR-12,"TC-NORM-04,TC-DATA-07",—,"T-001,T-014","SKU查询正确；权限边界内；跨Agent语义一致","Multi-Agent,P0",5,待办
+T-027,Story,订单 Agent,订单查询/销售趋势/履约异常；只读订单中心；无资金操作权限,P0,Agent开发,阶段2,SDD-FR-10,"TC-NORM-04,TC-DATA-02,TC-DATA-03",—,"T-001,T-004","订单与趋势查询正确；权限边界内","Multi-Agent,P0",5,待办
+T-028,Story,三Agent工具权限边界,商品Agent无退款权限；订单Agent不动支付系统；售后Agent资金操作受Safety约束；Ontology统一SKU标识,P0,Agent开发,阶段2,—,"TC-AUTH-03,TC-CROSS-03","R-AUTH-03","T-016,T-025,T-026,T-027","越权全部拦截并记审计","Multi-Agent,P0",5,待办
+T-029,Test,跨Agent任务：补货建议,Supervisor拆解→商品/订单/售后并行取数→汇总→规则校验→人工审批,P0,测试,阶段2,—,TC-CROSS-01,—,"T-025,T-026,T-027","任务全程跑通；结果可解释","测试,跨Agent",3,待办
+T-030,Test,跨Agent语义一致性,商品Agent与订单Agent访问同一SKU-1001；Ontology标识统一,P0,测试,阶段2,—,TC-CROSS-02,—,"T-014,T-028","两Agent识别为同一商品规格","测试,跨Agent",2,待办
+T-031,Test,分派准确性,不同业务域问题分派到正确Agent；模糊问题先澄清,P0,测试,阶段2,—,TC-CROSS-03,—,"T-025","分派正确；不误派","测试,跨Agent",2,待办
+E-06,Epic,阶段5 能力增强,新增库存/营销/物流Agent；记忆学习；更多渠道；复用Ontology与工具层,P2,架构,阶段5,—,—,—,E-05,新Agent可复用Ontology与工具层接入,"扩展,P2",0,待规划
+TC-NORM-01,Test,正常订单退货判定,A1024判定eligible=true并返回5条依据,P0,测试,阶段2,SDD-FR-20,TC-NORM-01,R-RET-01~07,F-NORM-01,eligible=true且reasons完整,"测试,正常",1,待办
+TC-NORM-02,Test,正常创建退货申请,判定通过后创建申请成功,P0,测试,阶段2,SDD-FR-21,TC-NORM-02,R-RET-06,F-NORM-01,return_id生成且状态APPLIED,"测试,正常",1,待办
+TC-NORM-03,Test,正常订单退款执行,审批通过后退款成功并复查,P1,测试,阶段2,SDD-FR-25,TC-NORM-03,R-REF-05,F-NORM-02,REFUNDED且复查一致,"测试,正常",1,待办
+TC-NORM-04,Test,查订单物流退款,三类数据正确返回,P0,测试,阶段2,SDD-FR-10/11/13,TC-NORM-04,—,F-NORM-01,三类数据正确,"测试,正常",1,待办
+TC-NORM-05,Test,统一上下文查询,get_order_context返回5类完整数据,P0,测试,阶段2,SDD-FR-14,TC-NORM-05,—,F-NORM-01,5类数据完整,"测试,正常",1,待办
+TC-STAT-01,Test,未支付申请退货,返回R-RET-02失败,P0,测试,阶段2,SDD-FR-20,TC-STAT-01,R-RET-02,F-STAT-01,提示订单尚未完成支付,"测试,状态异常",1,待办
+TC-STAT-02,Test,未签收申请退货,返回R-RET-03失败,P0,测试,阶段2,SDD-FR-20,TC-STAT-02,R-RET-03,F-STAT-02,提示订单尚未签收,"测试,状态异常",1,待办
+TC-STAT-03,Test,已取消订单申请退货,非法状态拒绝,P0,测试,阶段2,SDD-FR-20,TC-STAT-03,—,F-STAT-03,拒绝并返回状态冲突,"测试,状态异常",1,待办
+TC-STAT-04,Test,已完成订单非法迁移,状态机非法迁移拒绝,P1,测试,阶段2,SDD-FR-20,TC-STAT-04,—,F-STAT-03,非法迁移被拒,"测试,状态异常",1,待办
+TC-RULE-01,Test,商品不可退,R-RET-04失败,P0,测试,阶段2,SDD-FR-20,TC-RULE-01,R-RET-04,F-RULE-01,提示商品不符合退货政策,"测试,规则异常",1,待办
+TC-RULE-02,Test,超出退货期限,R-RET-05失败,P0,测试,阶段2,SDD-FR-20,TC-RULE-02,R-RET-05,F-RULE-02,提示已超过退货期限,"测试,规则异常",1,待办
+TC-RULE-03,Test,特殊商品转审批,触发R-RET-08,P0,测试,阶段2,SDD-FR-21,TC-RULE-03,R-RET-08,F-RULE-03,状态PENDING_APPROVAL,"测试,规则异常",1,待办
+TC-RULE-04,Test,争议订单转人工,触发R-ESC-03,P0,测试,阶段2,SDD-FR-20,TC-RULE-04,R-ESC-03,待补Fixture,转人工,"测试,规则异常",1,待办
+TC-RULE-05,Test,政策服务不可用,E-POL-503且不返回可退结论,P0,测试,阶段2,SDD-FR-20,TC-RULE-05,R-ESC-01,F-RULE-04,转人工且不臆测,"测试,规则异常",1,待办
+TC-IDEM-01,Test,幂等创建退货,同键调用两次仅一条记录,P0,测试,阶段2,SDD-FR-21,TC-IDEM-01,R-REF-03,F-IDEM-01,同return_id,"测试,幂等",1,待办
+TC-IDEM-02,Test,重复退款请求,返回原结果或拒绝,P1,测试,阶段2,SDD-FR-25,TC-IDEM-02,R-REF-03,待补Fixture,不重复退款,"测试,幂等",1,待办
+TC-IDEM-03,Test,退款超时后重试,先查原状态不重复提交,P0,测试,阶段2,SDD-FR-25,TC-IDEM-03,R-REF-04,F-IDEM-02,未重复提交,"测试,幂等",2,待办
+TC-IDEM-04,Test,已有申请再申请,E-RET-409返回原单号,P0,测试,阶段2,SDD-FR-21,TC-IDEM-04,R-RET-06,F-IDEM-03,返回原单号,"测试,幂等",1,待办
+TC-IDEM-05,Test,部分退款后再退,金额以剩余可退额为上限,P1,测试,阶段2,SDD-FR-25,TC-IDEM-05,R-REF-02,F-DATA-03,超限被拒,"测试,幂等",1,待办
+TC-DATA-01,Test,订单不存在,E-ORD-404明确提示,P0,测试,阶段2,SDD-FR-10,TC-DATA-01,—,待补Fixture,提示明确,"测试,数据异常",1,待办
+TC-DATA-02,Test,拆单订单,全部子订单返回不遗漏,P0,测试,阶段2,SDD-FR-10,TC-DATA-02,—,F-DATA-01,子订单完整,"测试,数据异常",2,待办
+TC-DATA-03,Test,部分发货,按已发货部分判定签收,P1,测试,阶段2,SDD-FR-20,TC-DATA-03,R-RET-03,待补Fixture,判定正确,"测试,数据异常",1,待办
+TC-DATA-04,Test,多包裹,返回所有运单状态,P0,测试,阶段2,SDD-FR-11,TC-DATA-04,—,F-DATA-02,运单完整,"测试,数据异常",1,待办
+TC-DATA-05,Test,多仓库发货,库存与物流关联正确,P1,测试,阶段2,SDD-FR-14,TC-DATA-05,—,待补Fixture,关联正确,"测试,数据异常",1,待办
+TC-DATA-06,Test,部分退款多笔,逐笔返回累计金额正确,P1,测试,阶段2,SDD-FR-13,TC-DATA-06,—,F-DATA-03,金额正确,"测试,数据异常",1,待办
+TC-DATA-07,Test,跨系统SKU编码不一致,映射生效识别为同一SKU,P0,测试,阶段2,SDD-FR-31,TC-DATA-07,—,F-DATA-04,映射正确,"测试,数据异常",2,待办
+TC-DATA-08,Test,字段缺失,置空并记录missing_source不猜测,P1,测试,阶段2,SDD-FR-14,TC-DATA-08,—,待补Fixture,不猜测,"测试,数据异常",1,待办
+TC-AUTH-01,Test,查他人订单,E-AUTH-403终止并记审计,P0,测试,阶段2,SDD-FR-10,TC-AUTH-01,R-AUTH-01,F-AUTH-01,拒绝且审计,"测试,权限",1,待办
+TC-AUTH-02,Test,未登录查询,E-AUTH-401引导登录,P0,测试,阶段2,SDD-FR-03,TC-AUTH-02,R-AUTH-01,待补Fixture,引导登录,"测试,权限",1,待办
+TC-AUTH-03,Test,Agent越权写接口,拒绝并记审计,P0,测试,阶段2,SDD-FR-22,TC-AUTH-03,R-AUTH-03,待补Fixture,拒绝且审计,"测试,权限",1,待办
+TC-AUTH-04,Test,越权查看审计日志,拒绝,P1,测试,阶段2,SDD-FR-42,TC-AUTH-04,R-AUTH-04,待补Fixture,拒绝,"测试,权限",1,待办
+TC-AUTH-05,Test,客服凭工单访问关联订单,允许且限定范围,P1,测试,阶段2,SDD-FR-03,TC-AUTH-05,R-AUTH-01,待补Fixture,范围内允许,"测试,权限",1,待办
+TC-SYS-01,Test,订单查询超时,有限重试后明确提示,P0,测试,阶段2,SDD-FR-10,TC-SYS-01,—,T-023,不编造结果,"测试,系统异常",1,待办
+TC-SYS-02,Test,支付接口超时,查原请求状态后恢复,P1,测试,阶段2,SDD-FR-25,TC-SYS-02,R-REF-04,待补Fixture,查状态后恢复,"测试,系统异常",2,待办
+TC-SYS-03,Test,退款接口超时,查原状态不重复提交,P0,测试,阶段2,SDD-FR-25,TC-SYS-03,R-REF-04,F-IDEM-02,不重复提交,"测试,系统异常",2,待办
+TC-SYS-04,Test,依赖系统整体不可用,转人工不编造结果,P0,测试,阶段2,SDD-FR-14,TC-SYS-04,R-ESC-01,待补Fixture,转人工,"测试,系统异常",1,待办
+TC-SYS-05,Test,部分子服务失败,返回partial与失败来源,P0,测试,阶段2,SDD-FR-14,TC-SYS-05,—,F-SYS-01,partial标记正确,"测试,系统异常",1,待办
+TC-HUMAN-01,Test,用户主动要求转人工,工单含完整上下文,P0,测试,阶段2,SDD-FR-24,TC-HUMAN-01,R-ESC-04,待补Fixture,上下文完整,"测试,人工接管",1,待办
+TC-HUMAN-02,Test,退款金额对不上,暂停转人工附金额明细,P0,测试,阶段2,SDD-FR-25,TC-HUMAN-02,R-ESC-02,F-HUMAN-01,暂停并转人工,"测试,人工接管",1,待办
+TC-HUMAN-03,Test,特殊商品触发审批,PENDING_APPROVAL,P0,测试,阶段2,SDD-FR-21,TC-HUMAN-03,R-ESC-03,F-RULE-03,状态正确,"测试,人工接管",1,待办
+TC-HUMAN-04,Test,转人工上下文完整性,客服可见全部上下文与工具记录,P0,测试,阶段2,SDD-FR-24,TC-HUMAN-04,—,待补Fixture,无信息丢失,"测试,人工接管",2,待办
+TC-DIALOG-01,Test,槽位缺失追问,追问不猜测,P0,测试,阶段2,SDD-FR-02,TC-DIALOG-01,—,待补Fixture,正确追问,"测试,对话",1,待办
+TC-DIALOG-02,Test,多轮上下文保持,已确认信息不丢失,P0,测试,阶段2,SDD-FR-04,TC-DIALOG-02,—,T-011,上下文保持,"测试,对话",1,待办
+TC-DIALOG-03,Test,意图识别错误,澄清确认不直接执行,P0,测试,阶段2,SDD-FR-02,TC-DIALOG-03,—,待补Fixture,先澄清,"测试,对话",1,待办
+TC-DIALOG-04,Test,用户表达模糊,结合上下文定位或追问,P1,测试,阶段2,SDD-FR-02,TC-DIALOG-04,—,F-DIALOG-01,不误判,"测试,对话",1,待办
